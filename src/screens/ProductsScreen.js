@@ -56,7 +56,7 @@ export default function ProductsScreen({ navigation }) {
       }
     } catch (err) {
       setApiConnected(false);
-      setError(err.message || 'Failed to load products from the API.');
+      setError(err.message || 'Unable to load products right now.');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -140,10 +140,10 @@ export default function ProductsScreen({ navigation }) {
               />
               <Text style={[styles.statusText, { color: colors.textMuted }]}>
                 {loading
-                  ? 'Syncing live catalog...'
+                  ? 'Updating catalog...'
                   : apiConnected
-                    ? `${products.length} products · Live API`
-                    : 'API Offline'}
+                    ? `${products.length} curated items`
+                    : 'Offline'}
               </Text>
             </View>
           </View>

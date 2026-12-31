@@ -113,10 +113,10 @@ export default function ProductFormScreen({ route, navigation }) {
         </Pressable>
         <View style={{ flex: 1 }}>
           <Text style={[styles.headerLabel, { color: colors.brand }]}>
-            {isEditing ? 'PUT /api/products/:id' : 'POST /api/products'}
+            {isEditing ? 'EDIT LISTING' : 'NEW LISTING'}
           </Text>
           <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>
-            {isEditing ? 'Edit Product' : 'New Product'}
+            {isEditing ? 'Update Product' : 'Add Product'}
           </Text>
         </View>
       </View>

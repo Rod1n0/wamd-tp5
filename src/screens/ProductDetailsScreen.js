@@ -293,7 +293,29 @@ export default function ProductDetailsScreen({ route, navigation }) {
             </Text>
           </View>
 
-          {/* Authenticated Management Actions */}
+          {/* Trust / Store Guarantees */}
+          <View
+            style={[
+              styles.trustRow,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+          >
+            <View style={styles.trustItem}>
+              <Ionicons name="shield-checkmark-outline" size={16} color={colors.brand} />
+              <Text style={[styles.trustText, { color: colors.textSecondary }]}>
+                12-Month Warranty
+              </Text>
+            </View>
+            <View style={[styles.trustDivider, { backgroundColor: colors.border }]} />
+            <View style={styles.trustItem}>
+              <Ionicons name="cube-outline" size={16} color={colors.brand} />
+              <Text style={[styles.trustText, { color: colors.textSecondary }]}>
+                Free Delivery
+              </Text>
+            </View>
+          </View>
+
+          {/* Seller / Store Management Actions */}
           {isAuthenticated && (
             <View
               style={[
@@ -302,7 +324,7 @@ export default function ProductDetailsScreen({ route, navigation }) {
               ]}
             >
               <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>
-                INVENTORY MANAGEMENT (JWT)
+                MANAGE LISTING
               </Text>
               <View style={styles.adminRow}>
                 <Pressable
@@ -562,6 +584,28 @@ const styles = StyleSheet.create({
   description: {
     fontSize: 14.5,
     lineHeight: 22,
+  },
+  trustRow: {
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-evenly',
+  },
+  trustItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  trustText: {
+    fontSize: 12.5,
+    fontWeight: '600',
+  },
+  trustDivider: {
+    width: 1,
+    height: 18,
   },
   adminRow: {
     flexDirection: 'row',

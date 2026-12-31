@@ -28,8 +28,11 @@ export default function CartScreen({ navigation }) {
   } = useCart();
 
   const [orderPlaced, setOrderPlaced] = useState(false);
+  const [orderRef, setOrderRef] = useState('');
 
   const handleCheckout = () => {
+    const code = Math.floor(1000 + Math.random() * 9000);
+    setOrderRef(`#DZT-${code}`);
     setOrderPlaced(true);
     clearCart();
   };
@@ -69,9 +72,14 @@ export default function CartScreen({ navigation }) {
             <Text style={[styles.stateTitle, { color: colors.textPrimary }]}>
               Order Confirmed
             </Text>
+            {orderRef ? (
+              <Text style={[styles.orderRefText, { color: colors.brand }]}>
+                Order {orderRef}
+              </Text>
+            ) : null}
             <Text style={[styles.stateSub, { color: colors.textSecondary }]}>
-              Thank you for shopping with DzTech. Your hardware order has been
-              recorded and your cart is now cleared.
+              Thank you for shopping with DzTech. Your order has been received
+              and will be prepared for delivery shortly.
             </Text>
             <Pressable
               onPress={() => {
@@ -537,6 +545,11 @@ const styles = StyleSheet.create({
   stateTitle: {
     fontSize: 19,
     fontWeight: '800',
+  },
+  orderRefText: {
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 0.4,
   },
   stateSub: {
     fontSize: 13.5,

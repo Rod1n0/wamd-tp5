@@ -5,6 +5,7 @@ import {
   TextInput,
   ScrollView,
   Pressable,
+  Modal,
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
@@ -37,6 +38,7 @@ export default function AccountScreen({ navigation }) {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [showInfo, setShowInfo] = useState(false);
 
   const handleSubmit = async () => {
     setError('');
@@ -70,7 +72,7 @@ export default function AccountScreen({ navigation }) {
       }
       setPassword('');
     } catch (err) {
-      setError(err.message || 'Authentication failed. Please try again.');
+      setError(err.message || 'Sign in failed. Please check your credentials.');
     } finally {
       setSubmitting(false);
     }
@@ -85,6 +87,67 @@ export default function AccountScreen({ navigation }) {
         .toUpperCase()
     : 'DZ';
 
+  const renderInfoModal = () => (
+    <Modal
+      visible={showInfo}
+      transparent
+      animationType="fade"
+      onRequestClose={() => setShowInfo(false)}
+    >
+      <Pressable
+        style={[styles.modalBackdrop, { backgroundColor: colors.overlay }]}
+        onPress={() => setShowInfo(false)}
+      >
+        <Pressable
+          style={[
+            styles.infoSheet,
+            { backgroundColor: colors.surface, borderColor: colors.borderStrong },
+          ]}
+          onPress={() => {}}
+        >
+          <View style={styles.infoHeader}>
+            <Text style={[styles.infoTitle, { color: colors.textPrimary }]}>
+              App Info
+            </Text>
+            <Pressable onPress={() => setShowInfo(false)} hitSlop={8}>
+              <Ionicons name="close" size={20} color={colors.textMuted} />
+            </Pressable>
+          </View>
+
+          <View style={styles.infoList}>
+            <View style={styles.infoRow}>
+              <Text style={[styles.infoKey, { color: colors.textMuted }]}>
+                App
+              </Text>
+              <Text style={[styles.infoVal, { color: colors.textPrimary }]}>
+                DzTech Store v1.0.0
+              </Text>
+            </View>
+            <View style={styles.infoRow}>
+              <Text style={[styles.infoKey, { color: colors.textMuted }]}>
+                Session
+              </Text>
+              <Text style={[styles.infoVal, { color: colors.textPrimary }]}>
+                {isAuthenticated ? 'Active (JWT)' : 'Guest'}
+              </Text>
+            </View>
+            <View style={styles.infoRow}>
+              <Text style={[styles.infoKey, { color: colors.textMuted }]}>
+                Endpoint
+              </Text>
+              <Text
+                style={[styles.infoVal, { color: colors.textSecondary }]}
+                numberOfLines={1}
+              >
+                {API_BASE_URL}
+              </Text>
+            </View>
+          </View>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+
   if (isAuthenticated) {
     return (
       <SafeAreaView
@@ -95,9 +158,29 @@ export default function AccountScreen({ navigation }) {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          <Text style={[styles.screenTitle, { color: colors.textPrimary }]}>
-            Account
-          </Text>
+          <View style={styles.topHeaderRow}>
+            <Text style={[styles.screenTitle, { color: colors.textPrimary }]}>
+              Account
+            </Text>
+            <Pressable
+              onPress={() => setShowInfo(true)}
+              style={({ pressed }) => [
+                styles.infoIconBtn,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                  opacity: pressed ? 0.75 : 1,
+                },
+              ]}
+              accessibilityLabel="App Info"
+            >
+              <Ionicons
+                name="information-outline"
+                size={16}
+                color={colors.textSecondary}
+              />
+            </Pressable>
+          </View>
 
           {/* Profile Card */}
           <View
@@ -124,17 +207,17 @@ export default function AccountScreen({ navigation }) {
               </Text>
               <View
                 style={[
-                  styles.jwtBadge,
+                  styles.memberBadge,
                   { backgroundColor: colors.successBg },
                 ]}
               >
                 <Ionicons
-                  name="shield-checkmark"
+                  name="checkmark-circle"
                   size={12}
                   color={colors.success}
                 />
-                <Text style={[styles.jwtBadgeText, { color: colors.success }]}>
-                  JWT Authenticated
+                <Text style={[styles.memberBadgeText, { color: colors.success }]}>
+                  Verified Member
                 </Text>
               </View>
             </View>
@@ -170,12 +253,12 @@ export default function AccountScreen({ navigation }) {
                   <Text
                     style={[styles.menuTitle, { color: colors.textPrimary }]}
                   >
-                    Create New Product
+                    List a Product
                   </Text>
                   <Text
                     style={[styles.menuSub, { color: colors.textSecondary }]}
                   >
-                    Protected POST /api/products
+                    Add a new item to the DzTech store
                   </Text>
                 </View>
               </View>
@@ -191,7 +274,7 @@ export default function AccountScreen({ navigation }) {
               style={({ pressed }) => [
                 styles.menuRow,
                 {
-                  borderBottomColor: colors.border,
+                  borderBottomWidth: 0,
                   opacity: pressed ? 0.75 : 1,
                 },
               ]}
@@ -218,7 +301,7 @@ export default function AccountScreen({ navigation }) {
                   <Text
                     style={[styles.menuSub, { color: colors.textSecondary }]}
                   >
-                    Currently {isDark ? 'Obsidian Dark' : 'Pearl Light'}
+                    {isDark ? 'Obsidian Dark' : 'Pearl Light'}
                   </Text>
                 </View>
               </View>
@@ -228,36 +311,6 @@ export default function AccountScreen({ navigation }) {
                 color={colors.textMuted}
               />
             </Pressable>
-
-            <View style={[styles.menuRow, { borderBottomWidth: 0 }]}>
-              <View style={styles.menuLeft}>
-                <View
-                  style={[
-                    styles.menuIconWrap,
-                    { backgroundColor: colors.surfaceElevated },
-                  ]}
-                >
-                  <Ionicons
-                    name="server-outline"
-                    size={18}
-                    color={colors.textPrimary}
-                  />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text
-                    style={[styles.menuTitle, { color: colors.textPrimary }]}
-                  >
-                    Backend REST API
-                  </Text>
-                  <Text
-                    style={[styles.menuSub, { color: colors.textSecondary }]}
-                    numberOfLines={1}
-                  >
-                    {API_BASE_URL}
-                  </Text>
-                </View>
-              </View>
-            </View>
           </View>
 
           <Pressable
@@ -277,6 +330,7 @@ export default function AccountScreen({ navigation }) {
             </Text>
           </Pressable>
         </ScrollView>
+        {renderInfoModal()}
       </SafeAreaView>
     );
   }
@@ -296,17 +350,37 @@ export default function AccountScreen({ navigation }) {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.authHeader}>
-            <View
-              style={[styles.brandBadge, { backgroundColor: colors.brandSoft }]}
-            >
-              <Ionicons name="lock-closed" size={22} color={colors.brand} />
+            <View style={styles.topHeaderRow}>
+              <View
+                style={[styles.brandBadge, { backgroundColor: colors.brandSoft }]}
+              >
+                <Ionicons name="person" size={20} color={colors.brand} />
+              </View>
+              <Pressable
+                onPress={() => setShowInfo(true)}
+                style={({ pressed }) => [
+                  styles.infoIconBtn,
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                    opacity: pressed ? 0.75 : 1,
+                  },
+                ]}
+                accessibilityLabel="App Info"
+              >
+                <Ionicons
+                  name="information-outline"
+                  size={16}
+                  color={colors.textSecondary}
+                />
+              </Pressable>
             </View>
             <Text style={[styles.screenTitle, { color: colors.textPrimary }]}>
-              {mode === 'login' ? 'Welcome Back' : 'Create Account'}
+              {mode === 'login' ? 'Welcome Back' : 'Join DzTech'}
             </Text>
             <Text style={[styles.authSub, { color: colors.textSecondary }]}>
-              Sign in with JWT to add, edit, and manage products in the DzTech
-              catalog.
+              Sign in to manage your account, save preferences, and publish
+              listings.
             </Text>
           </View>
 
@@ -365,7 +439,7 @@ export default function AccountScreen({ navigation }) {
                   },
                 ]}
               >
-                Register
+                Create Account
               </Text>
             </Pressable>
           </View>
@@ -411,7 +485,7 @@ export default function AccountScreen({ navigation }) {
                   <TextInput
                     value={name}
                     onChangeText={setName}
-                    placeholder="e.g. Farouk Boudissa"
+                    placeholder="Your full name"
                     placeholderTextColor={colors.textMuted}
                     style={[styles.input, { color: colors.textPrimary }]}
                     autoCapitalize="words"
@@ -463,7 +537,7 @@ export default function AccountScreen({ navigation }) {
                 ]}
               >
                 <Ionicons
-                  name="key-outline"
+                  name="lock-closed-outline"
                   size={17}
                   color={colors.textMuted}
                 />
@@ -513,6 +587,7 @@ export default function AccountScreen({ navigation }) {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+      {renderInfoModal()}
     </SafeAreaView>
   );
 }
@@ -526,6 +601,19 @@ const styles = StyleSheet.create({
     paddingTop: 14,
     paddingBottom: 32,
   },
+  topHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  infoIconBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   screenTitle: {
     fontSize: 25,
     fontWeight: '800',
@@ -536,12 +624,12 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   brandBadge: {
-    width: 46,
-    height: 46,
+    width: 44,
+    height: 44,
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 6,
+    marginBottom: 4,
   },
   authSub: {
     fontSize: 13.5,
@@ -633,7 +721,7 @@ const styles = StyleSheet.create({
   profileEmail: {
     fontSize: 13,
   },
-  jwtBadge: {
+  memberBadge: {
     alignSelf: 'flex-start',
     marginTop: 4,
     flexDirection: 'row',
@@ -643,7 +731,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 999,
   },
-  jwtBadgeText: {
+  memberBadgeText: {
     fontSize: 11,
     fontWeight: '700',
   },
@@ -694,5 +782,44 @@ const styles = StyleSheet.create({
   logoutText: {
     fontSize: 14.5,
     fontWeight: '700',
+  },
+  modalBackdrop: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 24,
+  },
+  infoSheet: {
+    borderWidth: 1,
+    borderRadius: 18,
+    padding: 18,
+    gap: 14,
+  },
+  infoHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  infoTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  infoList: {
+    gap: 10,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 12,
+  },
+  infoKey: {
+    fontSize: 12.5,
+    fontWeight: '600',
+  },
+  infoVal: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    flexShrink: 1,
+    textAlign: 'right',
   },
 });

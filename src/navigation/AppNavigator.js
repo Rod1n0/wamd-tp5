@@ -52,8 +52,8 @@ function MainTabs() {
                 ? 'person-circle'
                 : 'person-circle-outline'
               : focused
-                ? 'lock-open'
-                : 'lock-closed-outline';
+                ? 'person'
+                : 'person-outline';
           }
           return <Ionicons name={iconName} size={size} color={color} />;
         },

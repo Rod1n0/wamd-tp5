@@ -50,7 +50,7 @@ async function request(endpoint, options = {}) {
 
     if (err instanceof TypeError || err.message === 'Network request failed') {
       const netErr = new Error(
-        'Unable to reach the DzTech API server. Please check your connection and retry.'
+        'Unable to connect to DzTech. Please check your internet connection and try again.'
       );
       netErr.isNetworkError = true;
       netErr.status = 0;
